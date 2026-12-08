@@ -134,7 +134,7 @@
               <th class="p-2 sm:p-3 whitespace-nowrap">Date</th>
               <th class="p-2 sm:p-3 whitespace-nowrap">Actual</th>
               <th class="p-2 sm:p-3 whitespace-nowrap">Ideal</th>
-              <th class="p-2 sm:p-3 whitespace-nowrap">Status <button type="button" id="btn-edit" class="ml-2 normal-case text-emerald-400 underline">Edit</button></th>
+              <th class="p-2 sm:p-3 whitespace-nowrap"><div class="flex items-center justify-between">Status <button type="button" id="btn-edit" aria-label="Edit" class="p-1 -my-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button></div></th>
             </tr>
           </thead>
           <tbody id="history-tbody" class="divide-y divide-slate-700/50">
@@ -403,7 +403,8 @@
     let editMode = false;
     document.getElementById('btn-edit').addEventListener('click', (e) => {
       editMode = !editMode;
-      e.target.textContent = editMode ? 'Done' : 'Edit';
+      e.currentTarget.innerHTML = `<i data-lucide="${editMode ? 'check' : 'pencil'}" class="w-3.5 h-3.5"></i>`;
+      e.currentTarget.setAttribute('aria-label', editMode ? 'Done' : 'Edit');
       renderDashboard();
     });
 
