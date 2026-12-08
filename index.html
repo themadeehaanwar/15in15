@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>15in15 Protocol Dashboard</title>
+  <title>15in25 Protocol Dashboard</title>
   <!-- PWA & Home Screen Icon Tags -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
@@ -25,9 +25,9 @@
     <header class="bg-slate-800/80 p-4 sm:p-5 rounded-2xl border border-slate-700/60 shadow-lg space-y-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-          <i data-lucide="zap" class="text-emerald-400 w-5 h-5 sm:w-6 sm:h-6"></i> 15in15 Protocol
+          <i data-lucide="zap" class="text-emerald-400 w-5 h-5 sm:w-6 sm:h-6"></i> 15in25 Protocol
         </h1>
-        <p class="text-slate-400 text-xs mt-0.5">Sept 1 (82.55kg) → Dec 31 (67.55kg)</p>
+        <p class="text-slate-400 text-xs mt-0.5">Sept 1 (82.55kg) → Feb 26 (67.67kg) · by 25</p>
       </div>
 
       <!-- 1. Timeline Progress Bar -->
@@ -41,8 +41,8 @@
           <div id="progress-dot" class="absolute w-4 h-4 bg-emerald-400 border-2 border-slate-900 rounded-full shadow-md transition-all duration-500 -ml-2" style="left: 0%;"></div>
         </div>
         <div class="flex justify-between text-[11px] text-slate-400 font-medium pt-0.5">
-          <span id="days-elapsed">Day 0 of 121</span>
-          <span id="days-remaining">121 Days Remaining</span>
+          <span id="days-elapsed">Day 0 of 178</span>
+          <span id="days-remaining">178 Days Remaining</span>
         </div>
       </div>
 
@@ -57,8 +57,8 @@
           <div id="weight-progress-dot" class="absolute w-4 h-4 bg-emerald-400 border-2 border-slate-900 rounded-full shadow-md transition-all duration-500 -ml-2" style="left: 0%;"></div>
         </div>
         <div class="flex justify-between text-[11px] text-slate-400 font-medium pt-0.5">
-          <span id="weight-loss-lost">0.00 kg of 15.00 kg lost</span>
-          <span id="weight-loss-target">15.00 kg remaining</span>
+          <span id="weight-loss-lost">0.00 kg of 14.88 kg lost</span>
+          <span id="weight-loss-target">14.88 kg remaining</span>
         </div>
       </div>
     </header>
@@ -67,15 +67,16 @@
     <div class="bg-slate-800/80 p-3 sm:p-4 rounded-2xl border border-slate-700/60 shadow-lg">
       <div class="grid grid-cols-3 gap-1 text-center items-center divide-x divide-slate-700/60">
         <div class="px-1">
-          <span class="text-slate-400 text-[10px] sm:text-xs uppercase tracking-wider font-semibold block whitespace-nowrap">Weight Today</span>
+          <span class="text-slate-400 text-[10px] sm:text-xs uppercase tracking-wider font-semibold block whitespace-nowrap">Latest Weight</span>
           <div id="metric-latest" class="text-base sm:text-xl font-bold text-white mt-0.5 whitespace-nowrap">-- kg</div>
+          <div id="metric-latest-date" class="text-[10px] text-slate-500"></div>
         </div>
         <div class="px-1">
           <span class="text-slate-400 text-[10px] sm:text-xs uppercase tracking-wider font-semibold block whitespace-nowrap">Ideal Today</span>
           <div id="metric-ideal" class="text-base sm:text-xl font-bold text-slate-300 mt-0.5 whitespace-nowrap">-- kg</div>
         </div>
         <div class="px-1 flex flex-col items-center justify-center">
-          <span class="text-slate-400 text-[10px] sm:text-xs uppercase tracking-wider font-semibold block mb-1 whitespace-nowrap">Today's Status</span>
+          <span class="text-slate-400 text-[10px] sm:text-xs uppercase tracking-wider font-semibold block mb-1 whitespace-nowrap">Latest Status</span>
           <div id="metric-status" class="whitespace-nowrap">
             <span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-semibold bg-slate-700 text-slate-300">--</span>
           </div>
@@ -101,11 +102,12 @@
     <!-- Progress Graph -->
     <section class="bg-slate-800/80 p-4 sm:p-5 rounded-2xl border border-slate-700/60 shadow-lg">
       <h2 class="text-base sm:text-lg font-semibold text-white mb-3 flex items-center gap-2">
-        <i data-lucide="trending-down" class="text-emerald-400 w-4 h-4 sm:w-5 sm:h-5"></i> 15in15 Progress Graph
+        <i data-lucide="trending-down" class="text-emerald-400 w-4 h-4 sm:w-5 sm:h-5"></i> 15in25 Progress Graph
       </h2>
       <div class="w-full h-64 sm:h-72">
         <canvas id="weightChart"></canvas>
       </div>
+      <p id="trend-text" class="text-xs text-slate-400 mt-2"></p>
     </section>
 
     <!-- History Log Table -->
@@ -133,6 +135,7 @@
               <th class="p-2 sm:p-3 whitespace-nowrap">Actual</th>
               <th class="p-2 sm:p-3 whitespace-nowrap">Ideal</th>
               <th class="p-2 sm:p-3 whitespace-nowrap">Status</th>
+              <th class="p-2 sm:p-3"></th>
             </tr>
           </thead>
           <tbody id="history-tbody" class="divide-y divide-slate-700/50">
@@ -159,17 +162,18 @@
       return new Date(year, month - 1, day);
     }
 
-    // Protocol Configuration (15in15 Protocol: Sept 1 -> Dec 31)
+    // Protocol Configuration (15in25 Protocol: Sept 1 -> Dec 31)
     const START_DATE = parseLocalDate('2026-09-01');
-    const END_DATE = parseLocalDate('2026-12-31');
+    const END_DATE = parseLocalDate('2027-02-26');
     const START_WEIGHT = 82.55;
-    const END_WEIGHT = 67.55; // 15.00 kg total loss
+    const END_WEIGHT = 67.67; // 14.88 kg total loss
 
-    // Total Protocol Days = 121
+    // Total Protocol Days = 178
+    const TREND_DAYS = 30; // trend line uses check-ins from this many recent days
     const TOTAL_DAYS = Math.round((END_DATE - START_DATE) / (1000 * 60 * 60 * 24));
     const DAILY_DROP = (START_WEIGHT - END_WEIGHT) / TOTAL_DAYS;
 
-    // Full Baseline History through Oct 23
+    // Hardcoded check-ins through Dec 8, 2026
     const DEFAULT_HISTORY = [
       { date: '2026-08-31', weight: 82.95 },
       { date: '2026-09-01', weight: 82.55 },
@@ -224,16 +228,68 @@
       { date: '2026-10-20', weight: 78.10 },
       { date: '2026-10-21', weight: 78.70 },
       { date: '2026-10-22', weight: 78.95 },
-      { date: '2026-10-23', weight: 77.50 }
+      { date: '2026-10-23', weight: 77.50 },
+      { date: '2026-10-24', weight: 77.35 },
+      { date: '2026-10-25', weight: 77.15 },
+      { date: '2026-10-26', weight: 77.15 },
+      { date: '2026-10-27', weight: 77.20 },
+      { date: '2026-10-28', weight: 77.20 },
+      { date: '2026-10-29', weight: 77.30 },
+      { date: '2026-10-30', weight: 77.20 },
+      { date: '2026-10-31', weight: 77.15 },
+      { date: '2026-11-01', weight: 76.75 },
+      { date: '2026-11-02', weight: 76.25 },
+      { date: '2026-11-03', weight: 75.75 },
+      { date: '2026-11-04', weight: 75.80 },
+      { date: '2026-11-05', weight: 76.40 },
+      { date: '2026-11-06', weight: 76.35 },
+      { date: '2026-11-07', weight: 76.15 },
+      { date: '2026-11-08', weight: 75.90 },
+      { date: '2026-11-09', weight: 76.15 },
+      { date: '2026-11-10', weight: 75.70 },
+      { date: '2026-11-11', weight: 75.45 },
+      { date: '2026-11-12', weight: 75.80 },
+      { date: '2026-11-13', weight: 76.00 },
+      { date: '2026-11-14', weight: 76.00 },
+      { date: '2026-11-15', weight: 75.95 },
+      { date: '2026-11-16', weight: 76.30 },
+      { date: '2026-11-17', weight: 75.95 },
+      { date: '2026-11-18', weight: 75.35 },
+      { date: '2026-11-19', weight: 74.90 },
+      { date: '2026-11-20', weight: 74.80 },
+      { date: '2026-11-21', weight: 75.00 },
+      { date: '2026-11-22', weight: 75.10 },
+      { date: '2026-11-23', weight: 74.65 },
+      { date: '2026-11-24', weight: 75.00 },
+      { date: '2026-11-25', weight: 74.55 },
+      { date: '2026-11-26', weight: 74.80 },
+      { date: '2026-11-27', weight: 75.40 },
+      { date: '2026-11-28', weight: 75.15 },
+      { date: '2026-11-29', weight: 74.85 },
+      { date: '2026-11-30', weight: 74.55 },
+      { date: '2026-12-01', weight: 74.55 },
+      { date: '2026-12-02', weight: 74.95 },
+      { date: '2026-12-03', weight: 74.75 },
+      { date: '2026-12-04', weight: 74.45 },
+      { date: '2026-12-05', weight: 74.55 },
+      { date: '2026-12-06', weight: 75.00 },
+      { date: '2026-12-07', weight: 74.85 },
+      { date: '2026-12-08', weight: 74.70 }
     ];
 
-    let storedData = localStorage.getItem('15in15_tracker_entries');
-    let entries = storedData ? JSON.parse(storedData) : DEFAULT_HISTORY;
-
-    if (!storedData || JSON.parse(storedData).length < DEFAULT_HISTORY.length) {
-      entries = DEFAULT_HISTORY;
-      localStorage.setItem('15in15_tracker_entries', JSON.stringify(DEFAULT_HISTORY));
+    // Saved entries are layered over the hardcoded ones, so nothing gets wiped
+    function mergeEntries(base, extra) {
+      const map = new Map(base.map(e => [e.date, e.weight]));
+      extra.forEach(e => {
+        const weight = Number(e && e.weight);
+        if (e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && weight > 0) map.set(e.date, weight);
+      });
+      return [...map].map(([date, weight]) => ({ date, weight })).sort((a, b) => a.date.localeCompare(b.date));
     }
+
+    let stored = [];
+    try { stored = JSON.parse(localStorage.getItem('15in15_tracker_entries')) || []; } catch (err) {}
+    let entries = mergeEntries(DEFAULT_HISTORY, stored);
 
     let chartInstance = null;
 
@@ -306,7 +362,7 @@
       const idealToday = calculateIdealWeight(todayStr);
       document.getElementById('metric-ideal').textContent = `${idealToday} kg`;
 
-      const totalTargetLoss = +(START_WEIGHT - END_WEIGHT).toFixed(2); // 15.00 kg
+      const totalTargetLoss = +(START_WEIGHT - END_WEIGHT).toFixed(2); // 14.88 kg
 
       if (entries.length === 0) {
         document.getElementById('metric-latest').textContent = '-- kg';
@@ -321,6 +377,7 @@
 
       const latest = entries[entries.length - 1];
       document.getElementById('metric-latest').textContent = `${latest.weight} kg`;
+      document.getElementById('metric-latest-date').textContent = formatDate(latest.date);
 
       const currentLoss = Math.max(0, +(START_WEIGHT - latest.weight).toFixed(2));
       const remainingWeight = Math.max(0, +(latest.weight - END_WEIGHT).toFixed(2));
@@ -349,7 +406,7 @@
       tbody.innerHTML = '';
 
       if (entries.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500 italic">No weight check-ins logged yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-500 italic">No weight check-ins logged yet.</td></tr>`;
         return;
       }
 
@@ -370,7 +427,15 @@
               : `<span class="px-2 py-0.5 rounded text-[11px] sm:text-xs font-medium bg-amber-500/20 text-amber-400 border border-amber-500/30 whitespace-nowrap">🟡 Retention (+${diff})</span>`
             }
           </td>
+          <td class="p-2 sm:p-3 text-right"><button type="button" class="text-slate-400 hover:text-emerald-400 underline">Edit</button></td>
         `;
+        row.querySelector('button').addEventListener('click', () => {
+          document.getElementById('input-date').value = entry.date;
+          const input = document.getElementById('input-weight');
+          input.value = entry.weight;
+          document.getElementById('weight-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          input.focus({ preventScroll: true });
+        });
         tbody.appendChild(row);
       });
       lucide.createIcons();
@@ -393,6 +458,25 @@
 
       let actualData = dateLabels.map(dStr => actualDataMap.has(dStr) ? actualDataMap.get(dStr) : null);
 
+      // Straight-line (least squares) trend of recent check-ins, extended to the goal date
+      const dayNo = s => Math.round((parseLocalDate(s) - START_DATE) / 86400000);
+      let trendData = [];
+      let trendText = '';
+      if (entries.length) {
+        const last = dayNo(entries[entries.length - 1].date);
+        const pts = entries.map(e => [dayNo(e.date), e.weight]).filter(p => p[0] > last - TREND_DAYS && p[0] >= 0);
+        if (pts.length > 1) {
+          const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+          const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+          const slope = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+          const at = x => +(my + slope * (x - mx)).toFixed(2);
+          trendData = dateLabels.map((_, i) => i >= pts[0][0] ? at(i) : null);
+          const weekly = -slope * 7;
+          trendText = `Last ${TREND_DAYS} days: ${Math.abs(weekly).toFixed(2)} kg/week ${weekly >= 0 ? 'down' : 'up'} (goal line: ${(DAILY_DROP * 7).toFixed(2)}). On this trend, Feb 26 ≈ ${at(TOTAL_DAYS).toFixed(1)} kg.`;
+        }
+      }
+      document.getElementById('trend-text').textContent = trendText;
+
       if (chartInstance) {
         chartInstance.destroy();
       }
@@ -403,7 +487,7 @@
           labels: dateLabels.map(d => formatDate(d)),
           datasets: [
             {
-              label: '15in15 Target (kg)',
+              label: 'Goal (kg)',
               data: idealData,
               borderColor: '#38bdf8',
               borderWidth: 1.5,
@@ -413,7 +497,7 @@
               tension: 0.1
             },
             {
-              label: 'Actual Weight (kg)',
+              label: 'Actual (kg)',
               data: actualData,
               borderColor: '#10b981',
               backgroundColor: '#10b981',
@@ -422,6 +506,14 @@
               pointHoverRadius: 5,
               spanGaps: true,
               tension: 0.2
+            },
+            {
+              label: 'Trend (kg)',
+              data: trendData,
+              borderColor: '#fbbf24',
+              borderWidth: 1.5,
+              borderDash: [4, 4],
+              pointRadius: 0
             }
           ]
         },
@@ -459,7 +551,7 @@
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(entries, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `15in15_backup_${getLocalDateString()}.json`);
+      downloadAnchor.setAttribute("download", `15in25_backup_${getLocalDateString()}.json`);
       downloadAnchor.click();
       downloadAnchor.remove();
     });
@@ -478,10 +570,10 @@
         try {
           const importedData = JSON.parse(evt.target.result);
           if (Array.isArray(importedData)) {
-            entries = importedData;
+            entries = mergeEntries(entries, importedData);
             saveEntries();
             renderDashboard();
-            alert('15in15 data imported successfully!');
+            alert('Data imported successfully!');
           }
         } catch (err) {
           alert('Invalid JSON backup file.');
